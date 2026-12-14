@@ -1,0 +1,46 @@
+diff --git a/docs/deployment/render.md b/docs/deployment/render.md
+index be6e912..8936f27 100644
+--- a/docs/deployment/render.md
++++ b/docs/deployment/render.md
+@@ -2,7 +2,7 @@
+ 
+ The repository's `render.yaml` is a minimal Render Blueprint for the
+ OpenJarvis API server. It builds `deploy/docker/Dockerfile`, binds the server to
+-Render's default web-service port (`10000`), and uses OpenAI's `gpt-4o-mini`
++Render's default web-service port (`10000`), and uses OpenAI's `gpt-6-luna`
+ through the cloud engine.
+ 
+ ## Create the service
+diff --git a/render.yaml b/render.yaml
+index 2477ec3..b560dae 100644
+--- a/render.yaml
++++ b/render.yaml
+@@ -15,7 +15,7 @@ services:
+     # Pin a cloud model as well as the engine. The repository's default model
+     # is local-only, so omitting this would make `jarvis serve` reject the
+     # otherwise healthy cloud engine during startup.
+-    dockerCommand: serve --host 0.0.0.0 --port 10000 --engine cloud --model gpt-4o-mini
++    dockerCommand: serve --host 0.0.0.0 --port 10000 --engine cloud --model gpt-6-luna
+     healthCheckPath: /health
+     autoDeploy: true
+     envVars:
+diff --git a/tests/deploy/test_render_blueprint.py b/tests/deploy/test_render_blueprint.py
+index cf60c75..2793a57 100644
+--- a/tests/deploy/test_render_blueprint.py
++++ b/tests/deploy/test_render_blueprint.py
+@@ -75,13 +75,13 @@ def test_render_selects_cloud_engine_through_the_serve_cli(tmp_path: Path) -> No
+         "--engine",
+         "cloud",
+         "--model",
+-        "gpt-4o-mini",
++        "gpt-6-luna",
+     ]
+     parsed = serve.make_context("serve", args[1:])
+     assert parsed.params["host"] == "0.0.0.0"
+     assert parsed.params["port"] == 10000
+     assert parsed.params["engine_key"] == "cloud"
+-    assert parsed.params["model_name"] == "gpt-4o-mini"
++    assert parsed.params["model_name"] == "gpt-6-luna"
+     assert "OPENJARVIS_ENGINE" not in _env_vars(service)
+     assert _env_vars(service)["PORT"] == {"key": "PORT", "value": "10000"}
+ 
